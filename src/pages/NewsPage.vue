@@ -46,7 +46,9 @@ watchEffect(async () => {
   bodyLoading.value = true
   try {
     const y = /^\d{4}/.test(it.date) ? it.date.slice(0, 4) : 'other'
-    const r = await fetch(`articles/${y}.json`)
+    // no-cache: the browser checks for a newer copy (a quick 304 when unchanged), so a
+    // cached file from before an update never hides newly added articles
+    const r = await fetch(`articles/${y}.json`, { cache: 'no-cache' })
     fileBody.value = r.ok ? ((await r.json())[it.slug] || '') : ''
   } catch { fileBody.value = '' }
   bodyLoading.value = false

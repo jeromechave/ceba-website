@@ -25,7 +25,7 @@ async function fromGoogle() {
 }
 
 async function fromFile(file) {
-  const res = await fetch(BASE + file)
+  const res = await fetch(BASE + file, { cache: 'no-cache' }) // always check for a newer copy
   if (!res.ok) throw new Error(`${file} (${res.status})`)
   const data = await res.json()
   return { tabs: data.tabs, source: `${file} (${data.savedAt})` }
