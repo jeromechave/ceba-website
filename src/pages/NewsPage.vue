@@ -9,7 +9,19 @@ import CallsBox from '@/components/CallsBox.vue'
 
 const sheet = useSheet()
 const id = new URLSearchParams(location.search).get('id')
-const item = computed(() => (id ? sheet.news.find((n) => n.slug === id) : null))
+// an article opened in the other language switches to its translation, when there is one
+const item = computed(() => {
+  if (!id) return null
+  const it = sheet.news.find((n) => n.slug === id)
+  if (it && it.lang !== newsLang.value && it.pair) return sheet.news.find((n) => n.slug === it.pair) || it
+  return it
+})
+watchEffect(() => {
+  const it = item.value
+  const u = new URL(location.href)
+  if (it && it.slug !== u.searchParams.get('id')) { u.searchParams.set('id', it.slug); history.replaceState(null, '', u) }
+})
+const title = (n) => (lang.value === 'pt' && n.title_pt) || n.title
 
 // Full text: a body_html cell in the Google Sheet wins; otherwise articles/<slug>.html,
 // served bundled by year as public/articles/<year>.json (see scripts/bundle-articles.js)
@@ -40,18 +52,18 @@ const list = computed(() => {
   return sheet.news.filter((n) =>
     (which.value === 'all' || (which.value === 'this' ? n.lang === newsLang.value : n.lang !== newsLang.value)) &&
     (!year.value || n.date.startsWith(year.value)) &&
-    (!s || (n.title + ' ' + n.summary).toLowerCase().includes(s)))
+    (!s || (n.title + ' ' + (n.title_pt || '') + ' ' + n.summary).toLowerCase().includes(s)))
 })
 const reset = () => { shown.value = 24 }
 
-watchEffect(() => { document.title = `${item.value ? item.value.title : t.value.news} – LabEx CEBA` })
+watchEffect(() => { document.title = `${item.value ? title(item.value) : t.value.news} – LabEx CEBA` })
 </script>
 
 <template>
   <template v-if="id">
     <section class="pagehead"><div class="wrap">
       <div class="crumbs"><a :href="pageUrl('news')">{{ t.news }}</a></div>
-      <h1>{{ item ? item.title : t.news }}</h1>
+      <h1>{{ item ? title(item) : t.news }}</h1>
       <div v-if="item" class="meta" style="color:#fde9dd;margin-top:14px">
         <span>{{ fdate(item.date) }}</span><span class="tag" :class="item.lang">{{ item.lang.toUpperCase() }}</span>
       </div>
