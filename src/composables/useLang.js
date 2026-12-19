@@ -17,8 +17,8 @@ function initial() {
 
 export const lang = ref(initial())
 export const t = computed(() => LABELS[lang.value])
-// News exist in French and English only: the Portuguese site shows the English ones
-export const newsLang = computed(() => (lang.value === 'pt' ? 'en' : lang.value))
+// Each language shows its own news (fr, en and pt rows of the News list)
+export const newsLang = computed(() => lang.value)
 // Index of a language in [fr, en, pt] tuples
 export const li = computed(() => LANGS.indexOf(lang.value))
 

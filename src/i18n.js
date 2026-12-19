@@ -10,7 +10,7 @@ export const LABELS = {
     // calls box
     calls: 'Appels à projets', callsNone: 'Aucun appel à projets ouvert actuellement.', callsSee: 'Voir les projets financés', callsDeadline: 'Date limite',
     // lists
-    search: 'Rechercher…', all: 'Toutes les langues', thisLang: 'En français', otherLang: 'En anglais', years: 'Toutes les années',
+    search: 'Rechercher…', years: 'Toutes les années',
     more: 'Afficher plus', results: (n) => `${n} résultat${n > 1 ? 's' : ''}`, loading: 'Chargement…',
     orig: 'Voir l’article original', origNote: 'Le texte intégral de cet article est disponible sur le site d’origine.', back: '← Toutes les actualités',
     notFound: 'Cet article est introuvable.', allNews: 'Toutes les actualités', articlePh: 'Image de l’article',
@@ -35,7 +35,7 @@ export const LABELS = {
     tagline: 'Laboratoire d’excellence consacré à l’étude de la biodiversité amazonienne, en Guyane française.',
     explore: 'Explorer', follow: 'Suivre le CEBA', address: 'UMR EcoFoG · Campus agronomique de Kourou – BP 316<br>97379 Kourou Cedex, Guyane française',
     anr: 'Le CEBA bénéficie d’une aide de l’État gérée par l’ANR au titre du programme Investissements d’Avenir (ANR-10-LABX-25-01).',
-    siteName: 'Centre d’étude de la biodiversité amazonienne', newsNote: '', newsOnlyFr: '', newsOnlyEn: '',
+    siteName: 'Centre d’étude de la biodiversité amazonienne',
     rights: '© CEBA – Tous droits réservés', menu: 'Menu', error: 'Le contenu n’a pas pu être chargé.'
   },
   en: {
@@ -44,7 +44,7 @@ export const LABELS = {
     science: 'Research axes', projects: 'Projects', infrastructures: 'Infrastructures', publications: 'Publications',
     theses: 'PhDs and grants', 'thematic-schools': 'Thematic schools',
     calls: 'Calls for proposals', callsNone: 'No call for proposals is open at the moment.', callsSee: 'See funded projects', callsDeadline: 'Deadline',
-    search: 'Search…', all: 'All languages', thisLang: 'In English', otherLang: 'In French', years: 'All years',
+    search: 'Search…', years: 'All years',
     more: 'Show more', results: (n) => `${n} result${n > 1 ? 's' : ''}`, loading: 'Loading…',
     orig: 'View original article', origNote: 'The full text of this article is available on the original site.', back: '← All news',
     notFound: 'This article could not be found.', allNews: 'All news', articlePh: 'Article image',
@@ -67,7 +67,7 @@ export const LABELS = {
     tagline: 'Laboratory of excellence dedicated to the study of Amazonian biodiversity, in French Guiana.',
     explore: 'Explore', follow: 'Follow CEBA', address: 'UMR EcoFoG · Kourou agronomy campus – BP 316<br>97379 Kourou Cedex, French Guiana',
     anr: 'CEBA receives State aid managed by the ANR under the Investissements d’Avenir programme (ANR-10-LABX-25-01).',
-    siteName: 'Center for the study of biodiversity in Amazonia', newsNote: '', newsOnlyFr: '', newsOnlyEn: '',
+    siteName: 'Center for the study of biodiversity in Amazonia',
     rights: '© CEBA – All rights reserved', menu: 'Menu', error: 'The content could not be loaded.'
   },
   pt: {
@@ -76,7 +76,7 @@ export const LABELS = {
     science: 'Eixos de pesquisa', projects: 'Projetos', infrastructures: 'Infraestruturas', publications: 'Publicações',
     theses: 'Doutorados e bolsas', 'thematic-schools': 'Escolas temáticas',
     calls: 'Chamadas de projetos', callsNone: 'Nenhuma chamada de projetos aberta no momento.', callsSee: 'Ver os projetos financiados', callsDeadline: 'Prazo',
-    search: 'Pesquisar…', all: 'Todos os idiomas', thisLang: 'Em inglês', otherLang: 'Em francês', years: 'Todos os anos',
+    search: 'Pesquisar…', years: 'Todos os anos',
     more: 'Mostrar mais', results: (n) => `${n} resultado${n > 1 ? 's' : ''}`, loading: 'Carregando…',
     orig: 'Ver o artigo original', origNote: 'O texto completo deste artigo está disponível no site de origem.', back: '← Todas as notícias',
     notFound: 'Este artigo não foi encontrado.', allNews: 'Todas as notícias', articlePh: 'Imagem do artigo',
@@ -100,8 +100,6 @@ export const LABELS = {
     explore: 'Explorar', follow: 'Siga o CEBA', address: 'UMR EcoFoG · Campus agronômico de Kourou – BP 316<br>97379 Kourou Cedex, Guiana Francesa',
     anr: 'O CEBA recebe auxílio do Estado francês gerido pela ANR no âmbito do programa Investissements d’Avenir (ANR-10-LABX-25-01).',
     siteName: 'Centro de estudos da biodiversidade amazônica',
-    newsNote: 'As notícias do CEBA são publicadas em francês e em inglês. Aqui os títulos estão em português e os textos aparecem em inglês; use o filtro para vê-los em francês.',
-    newsOnlyFr: 'O texto desta notícia não está disponível em português; ele é exibido em francês.', newsOnlyEn: 'O texto desta notícia não está disponível em português; ele é exibido em inglês.',
     rights: '© CEBA – Todos os direitos reservados', menu: 'Menu', error: 'Não foi possível carregar o conteúdo.'
   }
 }

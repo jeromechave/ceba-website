@@ -2,7 +2,7 @@
 // The homepage tells the story top to bottom, as on ai4forest.eu: what CEBA does,
 // who funds it, its missions, its research axes, its units, the latest news.
 import { computed, watchEffect } from 'vue'
-import { lang, t, newsLang, li } from '@/composables/useLang.js'
+import { t, newsLang, li } from '@/composables/useLang.js'
 import { useSheet } from '@/lib/sheets.js'
 import { pageUrl } from '@/site.js'
 import { AXES, UNITS, FUNDERS, PARTNERS } from '@/i18n.js'
@@ -66,7 +66,6 @@ watchEffect(() => { document.title = 'LabEx CEBA – ' + t.value.siteName })
   <section class="sec soft">
     <div class="wrap">
       <div class="sechead"><h2>{{ t.latest }}</h2><a class="more" :href="pageUrl('news')">{{ t.allNews }}</a></div>
-      <p v-if="lang === 'pt'" class="note">{{ t.newsNote }}</p>
       <p v-if="sheet.loading" class="loading">{{ t.loading }}</p>
       <div class="grid3 three"><NewsCard v-for="n in latest" :key="n.slug" :item="n" /></div>
     </div>

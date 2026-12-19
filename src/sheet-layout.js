@@ -15,12 +15,12 @@ export const SHEET_TABS = {
 }
 
 export const SHEET_COLUMNS = {
-  // date: YYYY-MM-DD · lang: fr or en · slug: short id used in the address
+  // date: YYYY-MM-DD · lang: fr, en or pt · slug: short id used in the address
   // (news.html?id=<slug>), letters, digits and hyphens · body_html: full text of
   // the article (HTML, optional; otherwise the summary and a link to url are shown)
-  // title_pt: Portuguese title (optional) · pair: slug of the same article in the
-  // other language (optional; the language buttons then switch to it)
-  news: ['date', 'lang', 'slug', 'title', 'title_pt', 'pair', 'summary', 'image_url', 'url', 'body_html'],
+  // pair: slug of the same article in another language (optional; fr ↔ en, pt → en;
+  // the language buttons then switch to it)
+  news: ['date', 'lang', 'slug', 'title', 'pair', 'summary', 'image_url', 'url', 'body_html'],
 }
 
 export function sheetSettings(env) {

@@ -49,24 +49,25 @@ npm run dev        # http://localhost:5173
 The FR · EN · PT switch in the top bar applies to every page and is remembered by the
 browser. A link can force a language with `?lang=fr`, `?lang=en` or `?lang=pt`. On a first
 visit the browser’s language is used. Interface labels and page texts exist in all three
-languages; when changing a text, change it in all three. News articles are published in
-French and English only: the Portuguese site lists the English ones (with a note) and
-lets visitors switch to the French ones. A page text missing in Portuguese falls back to
-English.
+languages; when changing a text, change it in all three. News articles exist in all three
+languages too, and each language lists only its own news. A page text missing in
+Portuguese falls back to English.
 
 ## News
 
 Each news item is a row in the News list and a file `articles/<slug>.html`:
 
-- Row: `date` (YYYY-MM-DD), `lang` (fr/en), `slug` (letters, digits, hyphens; the address
-  is `news.html?id=<slug>`), `title`, `summary`, `image_url` (`img/<file>` or a full web
+- Row: `date` (YYYY-MM-DD), `lang` (fr/en/pt), `slug` (letters, digits, hyphens; the address
+  is `news.html?id=<slug>`), `title`, `pair` (slug of the same article in another language:
+  French ↔ English, Portuguese → English; the language buttons then switch to it), `summary`, `image_url` (`img/<file>` or a full web
   address), `url` (optional link to an external page), `body_html` (optional: replaces the
   article file).
 - File: the article text in plain HTML. `npm run dev` / `npm run build` bundle the files by
   year into `public/articles/<year>.json`.
 
 A translated article starts with `<p class="trnote">Translated from French.</p>` (or
-`Traduit de l’anglais.`).
+`Traduit de l’anglais.`, `Traduzido do francês.`, `Traduzido do inglês.`). To add a news
+item, add one row per language (three rows, linked by `pair`) and one file per row.
 
 The list comes from `public/sheet-seed.json` unless a Google Sheet is configured: create a
 sheet with a tab `News`, import `sheet-templates/News.csv`, format the `date` column as

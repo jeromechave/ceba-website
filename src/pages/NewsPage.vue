@@ -1,7 +1,7 @@
 <script setup>
 // news.html: the list of news; news.html?id=<slug>: one article
 import { ref, computed, watchEffect } from 'vue'
-import { lang, t, fdate, newsLang } from '@/composables/useLang.js'
+import { t, fdate, newsLang } from '@/composables/useLang.js'
 import { useSheet } from '@/lib/sheets.js'
 import { pageUrl } from '@/site.js'
 import NewsCard from '@/components/NewsCard.vue'
@@ -9,19 +9,32 @@ import CallsBox from '@/components/CallsBox.vue'
 
 const sheet = useSheet()
 const id = new URLSearchParams(location.search).get('id')
-// an article opened in the other language switches to its translation, when there is one
+// an article opened in another language switches to its translation, when there is one:
+// versions are linked by their pair column (fr ↔ en, pt → en), followed in both directions
+function versions(slug) {
+  const seen = new Set([slug])
+  const todo = [slug]
+  while (todo.length) {
+    const s = todo.pop()
+    for (const n of sheet.news) {
+      const next = n.slug === s ? n.pair : n.pair === s ? n.slug : ''
+      if (next && !seen.has(next)) { seen.add(next); todo.push(next) }
+    }
+  }
+  return sheet.news.filter((n) => seen.has(n.slug))
+}
 const item = computed(() => {
   if (!id) return null
   const it = sheet.news.find((n) => n.slug === id)
-  if (it && it.lang !== newsLang.value && it.pair) return sheet.news.find((n) => n.slug === it.pair) || it
-  return it
+  if (!it || it.lang === newsLang.value) return it
+  return versions(it.slug).find((n) => n.lang === newsLang.value) || it
 })
 watchEffect(() => {
   const it = item.value
   const u = new URL(location.href)
   if (it && it.slug !== u.searchParams.get('id')) { u.searchParams.set('id', it.slug); history.replaceState(null, '', u) }
 })
-const title = (n) => (lang.value === 'pt' && n.title_pt) || n.title
+const title = (n) => n.title
 
 // Full text: a body_html cell in the Google Sheet wins; otherwise articles/<slug>.html,
 // served bundled by year as public/articles/<year>.json (see scripts/bundle-articles.js)
@@ -43,16 +56,15 @@ const body = computed(() => (item.value && item.value.body_html) || fileBody.val
 const opensWithImage = computed(() => /<img\b/i.test(body.value))
 
 const q = ref('')
-const which = ref('this')
 const year = ref('')
 const shown = ref(24)
 const years = computed(() => [...new Set(sheet.news.map((n) => n.date.slice(0, 4)))])
 const list = computed(() => {
   const s = q.value.toLowerCase()
   return sheet.news.filter((n) =>
-    (which.value === 'all' || (which.value === 'this' ? n.lang === newsLang.value : n.lang !== newsLang.value)) &&
+    n.lang === newsLang.value &&
     (!year.value || n.date.startsWith(year.value)) &&
-    (!s || (n.title + ' ' + (n.title_pt || '') + ' ' + n.summary).toLowerCase().includes(s)))
+    (!s || (n.title + ' ' + n.summary).toLowerCase().includes(s)))
 })
 const reset = () => { shown.value = 24 }
 
@@ -65,14 +77,13 @@ watchEffect(() => { document.title = `${item.value ? title(item.value) : t.value
       <div class="crumbs"><a :href="pageUrl('news')">{{ t.news }}</a></div>
       <h1>{{ item ? title(item) : t.news }}</h1>
       <div v-if="item" class="meta" style="color:#fde9dd;margin-top:14px">
-        <span>{{ fdate(item.date) }}</span><span class="tag" :class="item.lang">{{ item.lang.toUpperCase() }}</span>
+        <span>{{ fdate(item.date) }}</span><span v-if="item.lang !== newsLang" class="tag" :class="item.lang">{{ item.lang.toUpperCase() }}</span>
       </div>
     </div></section>
     <div class="wrap sections"><div class="prose">
       <p v-if="sheet.loading" class="loading">{{ t.loading }}</p>
       <p v-else-if="!item" class="callout">{{ t.notFound }}</p>
       <div v-else class="article">
-        <aside v-if="lang === 'pt'" class="callout">{{ item.lang === 'fr' ? t.newsOnlyFr : t.newsOnlyEn }}</aside>
         <img v-if="item.image_url && !opensWithImage" class="article-img" :src="item.image_url" alt="">
         <div v-else-if="!item.image_url && !body && !bodyLoading" class="ph ph-wide" :data-ph="t.articlePh"></div>
         <p v-if="bodyLoading" class="loading">{{ t.loading }}</p>
@@ -94,12 +105,8 @@ watchEffect(() => { document.title = `${item.value ? title(item.value) : t.value
   <section class="pagehead"><div class="wrap"><h1>{{ t.news }}</h1></div></section>
   <div class="wrap sections">
     <CallsBox />
-    <aside v-if="lang === 'pt'" class="callout">{{ t.newsNote }}</aside>
     <div class="tools">
       <input v-model="q" type="search" :placeholder="t.search" :aria-label="t.search" @input="reset">
-      <select v-model="which" :aria-label="t.all" @change="reset">
-        <option value="this">{{ t.thisLang }}</option><option value="all">{{ t.all }}</option><option value="other">{{ t.otherLang }}</option>
-      </select>
       <select v-model="year" :aria-label="t.years" @change="reset">
         <option value="">{{ t.years }}</option><option v-for="y in years" :key="y">{{ y }}</option>
       </select>
