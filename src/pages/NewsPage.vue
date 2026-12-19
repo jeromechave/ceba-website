@@ -1,0 +1,104 @@
+<script setup>
+// news.html: the list of news; news.html?id=<slug>: one article
+import { ref, computed, watchEffect } from 'vue'
+import { lang, t, fdate, newsLang } from '@/composables/useLang.js'
+import { useSheet } from '@/lib/sheets.js'
+import { pageUrl } from '@/site.js'
+import NewsCard from '@/components/NewsCard.vue'
+import CallsBox from '@/components/CallsBox.vue'
+
+const sheet = useSheet()
+const id = new URLSearchParams(location.search).get('id')
+const item = computed(() => (id ? sheet.news.find((n) => n.slug === id) : null))
+
+// Full text: a body_html cell in the Google Sheet wins; otherwise articles/<slug>.html,
+// served bundled by year as public/articles/<year>.json (see scripts/bundle-articles.js)
+const fileBody = ref('')
+const bodyLoading = ref(false)
+watchEffect(async () => {
+  const it = item.value
+  if (!it || it.body_html || !/^[\w-]+$/.test(it.slug)) return
+  bodyLoading.value = true
+  try {
+    const y = /^\d{4}/.test(it.date) ? it.date.slice(0, 4) : 'other'
+    const r = await fetch(`articles/${y}.json`)
+    fileBody.value = r.ok ? ((await r.json())[it.slug] || '') : ''
+  } catch { fileBody.value = '' }
+  bodyLoading.value = false
+})
+const body = computed(() => (item.value && item.value.body_html) || fileBody.value)
+// the header picture is shown only for articles that have no pictures of their own
+const opensWithImage = computed(() => /<img\b/i.test(body.value))
+
+const q = ref('')
+const which = ref('this')
+const year = ref('')
+const shown = ref(24)
+const years = computed(() => [...new Set(sheet.news.map((n) => n.date.slice(0, 4)))])
+const list = computed(() => {
+  const s = q.value.toLowerCase()
+  return sheet.news.filter((n) =>
+    (which.value === 'all' || (which.value === 'this' ? n.lang === newsLang.value : n.lang !== newsLang.value)) &&
+    (!year.value || n.date.startsWith(year.value)) &&
+    (!s || (n.title + ' ' + n.summary).toLowerCase().includes(s)))
+})
+const reset = () => { shown.value = 24 }
+
+watchEffect(() => { document.title = `${item.value ? item.value.title : t.value.news} – LabEx CEBA` })
+</script>
+
+<template>
+  <template v-if="id">
+    <section class="pagehead"><div class="wrap">
+      <div class="crumbs"><a :href="pageUrl('news')">{{ t.news }}</a></div>
+      <h1>{{ item ? item.title : t.news }}</h1>
+      <div v-if="item" class="meta" style="color:#fde9dd;margin-top:14px">
+        <span>{{ fdate(item.date) }}</span><span class="tag" :class="item.lang">{{ item.lang.toUpperCase() }}</span>
+      </div>
+    </div></section>
+    <div class="wrap sections"><div class="prose">
+      <p v-if="sheet.loading" class="loading">{{ t.loading }}</p>
+      <p v-else-if="!item" class="callout">{{ t.notFound }}</p>
+      <div v-else class="article">
+        <aside v-if="lang === 'pt'" class="callout">{{ item.lang === 'fr' ? t.newsOnlyFr : t.newsOnlyEn }}</aside>
+        <img v-if="item.image_url && !opensWithImage" class="article-img" :src="item.image_url" alt="">
+        <div v-else-if="!item.image_url && !body && !bodyLoading" class="ph ph-wide" :data-ph="t.articlePh"></div>
+        <p v-if="bodyLoading" class="loading">{{ t.loading }}</p>
+        <!-- article text: from public/articles/ or from the Google Sheet (only trusted editors should have write access) -->
+        <div v-else-if="body" class="article-body" v-html="body"></div>
+        <template v-else>
+          <p v-if="item.summary" class="lead">{{ item.summary }}…</p>
+          <aside v-if="item.url" class="callout">{{ t.origNote }}</aside>
+        </template>
+        <p style="margin-top:30px;display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn alt" :href="pageUrl('news')">{{ t.back }}</a>
+          <a v-if="item.url && !body && !bodyLoading" class="btn" :href="item.url" target="_blank" rel="noopener">{{ t.orig }}</a>
+        </p>
+      </div>
+    </div></div>
+  </template>
+
+  <template v-else>
+  <section class="pagehead"><div class="wrap"><h1>{{ t.news }}</h1></div></section>
+  <div class="wrap sections">
+    <CallsBox />
+    <aside v-if="lang === 'pt'" class="callout">{{ t.newsNote }}</aside>
+    <div class="tools">
+      <input v-model="q" type="search" :placeholder="t.search" :aria-label="t.search" @input="reset">
+      <select v-model="which" :aria-label="t.all" @change="reset">
+        <option value="this">{{ t.thisLang }}</option><option value="all">{{ t.all }}</option><option value="other">{{ t.otherLang }}</option>
+      </select>
+      <select v-model="year" :aria-label="t.years" @change="reset">
+        <option value="">{{ t.years }}</option><option v-for="y in years" :key="y">{{ y }}</option>
+      </select>
+    </div>
+    <p v-if="sheet.loading" class="loading">{{ t.loading }}</p>
+    <p v-else-if="sheet.error" class="callout">{{ t.error }}</p>
+    <template v-else>
+      <div class="count">{{ t.results(list.length) }}</div>
+      <div class="grid3"><NewsCard v-for="n in list.slice(0, shown)" :key="n.slug" :item="n" /></div>
+      <button v-if="list.length > shown" class="btn loadmore" @click="shown += 24">{{ t.more }}</button>
+    </template>
+  </div>
+  </template>
+</template>
